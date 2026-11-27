@@ -140,15 +140,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         elseif ($action === 'delete') {
             $staff_id = intval($_POST['staff_id']);
-            $query = "DELETE FROM tbl_staff WHERE staff_id=$staff_id";
-            
-            if (mysqli_query($conn, $query)) {
-                $message = "Staff deleted successfully!";
-                $messageType = 'success';
-            } else {
-                $message = "Error deleting staff: " . mysqli_error($conn);
-                $messageType = 'error';
-            }
+            // OpsDesk: staff with attendance/salary/ledger history is deactivated instead of deleted
+            require_once __DIR__ . '/opsdesk/lib/linked_records.php';
+            $res = ops_safe_delete($conn, 'tbl_staff', 'staff_id', $staff_id, 'Staff');
+            $message = $res['message'];
+            $messageType = $res['ok'] ? 'success' : 'error';
         }
     }
 }
