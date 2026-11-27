@@ -51,15 +51,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         elseif ($action === 'delete') {
             $car_id = intval($_POST['car_id']);
-            $query = "DELETE FROM tbl_car WHERE car_id=$car_id";
-            
-            if (mysqli_query($conn, $query)) {
-                $message = "Car deleted successfully!";
-                $messageType = 'success';
-            } else {
-                $message = "Error deleting car: " . mysqli_error($conn);
-                $messageType = 'error';
-            }
+            // OpsDesk: a car with trip/expense history is deactivated instead of deleted
+            require_once __DIR__ . '/opsdesk/lib/linked_records.php';
+            $res = ops_safe_delete($conn, 'tbl_car', 'car_id', $car_id, 'Car');
+            $message = $res['message'];
+            $messageType = $res['ok'] ? 'success' : 'error';
         }
     }
 }

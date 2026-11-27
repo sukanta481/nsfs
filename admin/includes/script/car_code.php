@@ -93,10 +93,9 @@ if(isset($_REQUEST['edit_car']) && $_REQUEST['edit_car']=="Update"){
 $action  = $_REQUEST['actncar'] ?? '';
 $car_id = $_REQUEST['car_id'] ?? '';
 if($action == 'dellcar' && !empty($car_id)){
-    $DelcarSql = 'DELETE FROM tbl_car WHERE car_id  = "'.$car_id.'"';
-    $DelcarQuery = g_db_query($DelcarSql);
-    if($DelcarQuery){
-        $carmsg .= showMessage('The Car Has Been Deleted','success');
-    }
+    // OpsDesk: a car with trip/expense history is deactivated instead of deleted
+    require_once __DIR__ . '/../../opsdesk/lib/linked_records.php';
+    $delRes = ops_safe_delete(g_db_connect(), 'tbl_car', 'car_id', (int)$car_id, 'The car');
+    $carmsg .= showMessage($delRes['message'], $delRes['ok'] ? 'success' : 'error');
 }
 ?>
