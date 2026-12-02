@@ -14,3 +14,6 @@ demo/
 
 # Composer lock (if you want consistent dependencies, remove this line)
 composer.lock
+
+# Composer libraries live on the server only (never tracked, never touched by git pull)
+vendor/
