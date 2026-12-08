@@ -7,7 +7,7 @@ if (!$manifest_id) {
 }
 
 // -- Get Manifest info with Office details --
-$manifest_sql = "SELECT m.*, o.*, c.car_number, s.staff_name as driver_name
+$manifest_sql = "SELECT m.*, o.*, c.car_number, s.staff_name as driver_name, s.staff_phone as driver_phone
     FROM tbl_manifest m 
     JOIN tbl_offices o ON m.office_id = o.office_id 
     LEFT JOIN tbl_car c ON m.car_id = c.car_id
@@ -32,7 +32,7 @@ $res_data = mysqli_query($conn, "SELECT * FROM tbl_manifest_details WHERE manife
 $company = [
   'name'    => 'NORTH SUPER FAST SERVICE',
   'address' => '16/1/H/13/2, Jaharlal Dutta Lane, Kolkata-700067',
-  'mobiles' => '9933999998 / 7003272240 / 9088753192',
+  'mobiles' => '9933999998 / 7003272240',
   'email'   => 'tanmoy.absh100@gmail.com',
   'gst'     => '19BJPFG8832C1ZT',
   'service_no' => '996812',
@@ -45,6 +45,7 @@ $date = date('d.m.Y', strtotime($manifest_date_value));
 $manifest_no = $manifest['manifest_no'] ?? 'A-M23-24/000XXXX';
 $vehicle = $manifest['car_number'] ?? 'N/A';
 $driver = $manifest['driver_name'] ?? 'N/A';
+$driver_phone = trim($manifest['driver_phone'] ?? '') ?: 'N/A';
 
 // Office details (from the JOIN query, it's all in $manifest array)
 $office = [
@@ -141,16 +142,24 @@ while($row = mysqli_fetch_assoc($res_data)) {
     
     /* Column widths optimized for portrait */
     table th:nth-child(1) { width: 4%; }   /* SL.NO */
-    table th:nth-child(2) { width: 11%; }  /* DOCKET NO */
-    table th:nth-child(3) { width: 14%; }  /* CONSIGNEE */
-    table th:nth-child(4) { width: 12%; }  /* ITEM */
-    table th:nth-child(5) { width: 18%; }  /* ADDRESS */
-    table th:nth-child(6) { width: 5%; }   /* BOX */
-    table th:nth-child(7) { width: 6%; }   /* WEIGHT */
-    table th:nth-child(8) { width: 6%; }   /* RATE */
-    table th:nth-child(9) { width: 8%; }   /* AMOUNT */
-    table th:nth-child(10) { width: 8%; }  /* E-WAY BILL */
-    table th:nth-child(11) { width: 8%; }  /* PAY TO */
+    table th:nth-child(2) { width: 10%; }  /* DOCKET NO */
+    table th:nth-child(3) { width: 17%; }  /* CONSIGNEE */
+    table th:nth-child(4) { width: 21%; }  /* ADDRESS */
+    table th:nth-child(5) { width: 5%; }   /* BOX */
+    table th:nth-child(6) { width: 6%; }   /* WEIGHT */
+    table th:nth-child(7) { width: 6%; }   /* RATE */
+    table th:nth-child(8) { width: 8%; }   /* AMOUNT */
+    table th:nth-child(9) { width: 15%; }  /* E-WAY BILL */
+    table th:nth-child(10) { width: 8%; }  /* PAY TO */
+    td.eway { word-break: break-all; text-overflow: clip; }
+
+    /* Page wrapper: signature row sits at the bottom of the A4 page */
+    .page {
+      min-height: 270mm;
+      display: flex;
+      flex-direction: column;
+    }
+    .page .manifest-footer-table { margin-top: auto; }
     
     @media print {
       .noprint { display: none; }
@@ -185,7 +194,7 @@ while($row = mysqli_fetch_assoc($res_data)) {
 @media print {
   .manifest-footer-table {
     position: relative;
-    margin-top: 10px;
+    padding-top: 10px;
   }
   .manifest-footer-table table {
     font-size: 11px;
@@ -195,6 +204,7 @@ while($row = mysqli_fetch_assoc($res_data)) {
   </style>
 </head>
 <body>
+<div class="page">
 <div class="header">
     <div class="company-meta">
         <img src="images/logo.png" alt="Logo">
@@ -220,7 +230,8 @@ while($row = mysqli_fetch_assoc($res_data)) {
   </div>
   <div class="info"><strong>DATE:</strong> <?= $date ?><br>
   <strong>VEHICLE NO:</strong> <?= $vehicle ?><br>
-  <strong>DRIVER NAME:</strong> <?= $driver ?></div>
+  <strong>DRIVER NAME:</strong> <?= htmlspecialchars($driver) ?><br>
+  <strong>DRIVER NO:</strong> <?= htmlspecialchars($driver_phone) ?></div>
 </div>
 <div class="manifest-title">MANIFEST</div>
 <table>
@@ -229,7 +240,6 @@ while($row = mysqli_fetch_assoc($res_data)) {
       <th>SLNO</th>
       <th>DOCKET NO</th>
       <th>CONSIGNEE</th>
-      <th>ITEM</th>
       <th>ADDRESS</th>
       <th>BOX</th>
       <th>WEIGHT</th>
@@ -245,19 +255,18 @@ while($row = mysqli_fetch_assoc($res_data)) {
       <td><?= $idx+1 ?></td>
       <td><?= htmlspecialchars($row['doc_no']) ?></td>
       <td><?= htmlspecialchars($row['client_name']) ?></td>
-      <td><?= htmlspecialchars($row['item']) ?></td>
       <td><?= htmlspecialchars($row['client_address']) ?></td>
       <td style="text-align:right"><?= htmlspecialchars($row['box']) ?></td>
       <td style="text-align:right"><?= number_format($row['weight'], 2) ?></td>
       <td style="text-align:right"><?= number_format($row['rate'], 2) ?></td>
       <td style="text-align:right"><?= number_format($row['amount'], 2) ?></td>
-      <td><?= htmlspecialchars($row['eway_bill']) ?></td>
+      <td class="eway"><?= htmlspecialchars($row['eway_bill']) ?></td>
       <td style="text-align:right"><?= number_format($row['pay_to'], 2) ?></td>
     </tr>
     <?php endforeach; ?>
     <!-- Totals row -->
     <tr style="font-weight:bold;background:#f5f3e8;">
-      <td colspan="5" style="text-align:right;">TOTAL</td>
+      <td colspan="4" style="text-align:right;">TOTAL</td>
       <td style="text-align:right"><?= $total_box ?></td>
       <td></td>
       <td style="text-align:right">GROSS AMOUNT</td>
@@ -266,13 +275,12 @@ while($row = mysqli_fetch_assoc($res_data)) {
       <td style="text-align:right"><?= number_format($manifest['total_pay_to'], 2) ?></td>
     </tr>
     <tr style="font-weight:bold;background:#f5f3e8;">
-      <td colspan="8" style="text-align:right">NET TOTAL (Gross - Pay To)</td>
+      <td colspan="7" style="text-align:right">NET TOTAL (Gross - Pay To)</td>
       <td colspan="3" style="text-align:right"><?= number_format($manifest['net_total'], 2) ?></td>
     </tr>
   </tbody>
 </table>
 
-<div style="height:25px"></div>
 <div class="manifest-footer-table">
   <table>
     <tr>
@@ -282,6 +290,7 @@ while($row = mysqli_fetch_assoc($res_data)) {
     </tr>
   </table>
 </div>
+</div><!-- /.page -->
 
 
 <div class="noprint">
