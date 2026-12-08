@@ -69,8 +69,8 @@ if (file_exists('check_auth.php')) {
         </a>
         <ul class="submenu">
           <?php if (hasPermission('manifest_view')): ?>
-          <li><a href="manifest.php"><i class="fa fa-plus"></i> Create Manifest</a></li>
-          <li><a href="register.php?type=list_manifest"><i class="fa fa-list"></i> All Manifests</a></li>
+          <li><a href="manifest.php?type=create_manifest"><i class="fa fa-plus"></i> Create Manifest</a></li>
+          <li><a href="manifest.php?type=list_manifest"><i class="fa fa-list"></i> All Manifests</a></li>
           <?php endif; ?>
           <?php if (hasPermission('manifest_receive')): ?>
           <li><a href="receive_manifest.php"><i class="fa fa-inbox"></i> Receive Manifest</a></li>
