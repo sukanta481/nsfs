@@ -173,6 +173,10 @@ if (count($details_to_insert) == 0) {
 
 $net_total = $gross_total - $total_pay_to;
 
+// Emails are queued here and sent only after the response reaches the browser,
+// so slow SMTP can't hold the save request past the gateway timeout (504)
+$pending_emails = [];
+
 // Insert manifest and details inside transaction
 mysqli_begin_transaction($conn);
 try {
@@ -293,8 +297,7 @@ try {
             if ($docket_data && !empty($docket_data['company_email']) && filter_var($docket_data['company_email'], FILTER_VALIDATE_EMAIL)) {
                 $email_subject = "📝 Docket Added to Manifest - #" . $docket_data['doc_no'];
                 $email_body = getDocketCreatedEmailTemplate($docket_data);
-                @sendEmail($docket_data['company_email'], $email_subject, $email_body, $docket_data['company_name']);
-                error_log("Docket manifest email sent to company: " . $docket_data['company_email']);
+                $pending_emails[] = [$docket_data['company_email'], $email_subject, $email_body, $docket_data['company_name']];
             }
 
         } else if ($is_manual == 1) {
@@ -347,8 +350,7 @@ try {
             if ($docket_data && !empty($docket_data['company_email']) && filter_var($docket_data['company_email'], FILTER_VALIDATE_EMAIL)) {
                 $email_subject = "📝 Docket Created - #" . $docket_data['doc_no'];
                 $email_body = getDocketCreatedEmailTemplate($docket_data);
-                @sendEmail($docket_data['company_email'], $email_subject, $email_body, $docket_data['company_name']);
-                error_log("Docket created email sent to company: " . $docket_data['company_email']);
+                $pending_emails[] = [$docket_data['company_email'], $email_subject, $email_body, $docket_data['company_name']];
             }
         }
     }
@@ -369,6 +371,24 @@ try {
     $success_msg .= "</div>";
 
     echo $success_msg;
+
+    // Finish the HTTP response first, then send the queued emails
+    if (!empty($pending_emails)) {
+        ignore_user_abort(true);
+        @set_time_limit(0);
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        } else {
+            while (ob_get_level() > 0) { ob_end_flush(); }
+            flush();
+        }
+        foreach ($pending_emails as $em) {
+            @sendEmail($em[0], $em[1], $em[2], $em[3]);
+            error_log("Manifest docket email sent to company: " . $em[0]);
+        }
+    }
 
 } catch (Exception $ex) {
     mysqli_rollback($conn);
