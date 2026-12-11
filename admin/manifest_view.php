@@ -31,7 +31,8 @@ if (mysqli_num_rows($manifest_result) == 0) {
 $manifest = mysqli_fetch_assoc($manifest_result);
 
 // Get manifest details
-$details_query = "SELECT id, doc_no, client_name, item, client_address, box, weight, rate, amount, eway_bill, pay_to
+$details_query = "SELECT id, doc_no, client_name, item, client_address, box, weight, rate, amount, eway_bill, pay_to,
+                  (SELECT dd.company_name FROM docket_details dd WHERE dd.doc_no = tbl_manifest_details.doc_no LIMIT 1) AS consignor_name
                   FROM tbl_manifest_details 
                   WHERE manifest_id = " . intval($manifest_id) . " 
                   ORDER BY id ASC";
@@ -128,6 +129,7 @@ if (!$details_result) {
           <tr style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;">
             <th style="padding:22px 18px;font-weight:900;font-size:1.3rem;white-space:nowrap;">SL No</th>
             <th style="padding:22px 18px;font-weight:900;font-size:1.3rem;white-space:nowrap;min-width:160px;">Docket No</th>
+            <th style="padding:22px 18px;font-weight:900;font-size:1.3rem;min-width:200px;">Consignor</th>
             <th style="padding:22px 18px;font-weight:900;font-size:1.3rem;min-width:200px;">Consignee</th>
             <th style="padding:22px 18px;font-weight:900;font-size:1.3rem;min-width:160px;">Item</th>
             <th style="padding:22px 18px;font-weight:900;font-size:1.3rem;min-width:240px;">Address</th>
@@ -148,6 +150,7 @@ if (!$details_result) {
             <tr style="border-bottom:2px solid #e0e0e0;">
               <td style="padding:20px 18px;font-weight:900;color:#666;font-size:1.2rem;"><?= $sl++ ?></td>
               <td style="padding:20px 18px;font-weight:900;color:#1976d2;font-size:1.25rem;white-space:nowrap;"><?= htmlspecialchars($row['doc_no']) ?></td>
+              <td style="padding:20px 18px;color:#222;font-size:1.2rem;font-weight:800;"><?= htmlspecialchars(($row['consignor_name'] ?? '') !== '' ? $row['consignor_name'] : '-') ?></td>
               <td style="padding:20px 18px;color:#222;font-size:1.2rem;font-weight:800;"><?= htmlspecialchars($row['client_name']) ?></td>
               <td style="padding:20px 18px;color:#444;font-size:1.15rem;font-weight:700;"><?= htmlspecialchars($row['item']) ?></td>
               <td style="padding:20px 18px;color:#555;font-size:1.1rem;line-height:1.6;font-weight:600;"><?= htmlspecialchars($row['client_address']) ?></td>
@@ -161,7 +164,7 @@ if (!$details_result) {
           <?php 
             endwhile; 
           } else {
-            echo '<tr><td colspan="11" style="text-align:center;padding:70px;color:#999;">
+            echo '<tr><td colspan="12" style="text-align:center;padding:70px;color:#999;">
                   <i class="fa fa-inbox" style="font-size:4.5rem;display:block;margin-bottom:25px;opacity:0.3;"></i>
                   <div style="font-size:1.6rem;font-weight:800;">No shipment details found</div>
                   </td></tr>';

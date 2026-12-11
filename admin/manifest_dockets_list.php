@@ -24,7 +24,8 @@ if (!$manifest) {
 }
 
 // Get dockets in this manifest from tbl_manifest_details
-$dockets_query = "SELECT md.*
+$dockets_query = "SELECT md.*,
+                  (SELECT dd.company_name FROM docket_details dd WHERE dd.doc_no = md.doc_no LIMIT 1) AS consignor_name
                   FROM tbl_manifest_details md
                   WHERE md.manifest_id = $manifest_id
                   ORDER BY md.id DESC";
@@ -50,6 +51,7 @@ $dockets_result = mysqli_query($conn, $dockets_query);
         <tr>
             <th style="width: 50px;">Sl</th>
             <th>Docket No</th>
+            <th>Consignor</th>
             <th>Consignee Name</th>
             <th>Address</th>
             <th>Item</th>
@@ -68,6 +70,7 @@ $dockets_result = mysqli_query($conn, $dockets_query);
             <td>
                 <strong><?= htmlspecialchars($docket['doc_no'] ?? '-') ?></strong>
             </td>
+            <td><?= htmlspecialchars(($docket['consignor_name'] ?? '') !== '' ? $docket['consignor_name'] : '-') ?></td>
             <td><?= htmlspecialchars($docket['client_name'] ?? '-') ?></td>
             <td><?= htmlspecialchars($docket['client_address'] ?? '-') ?></td>
             <td><?= htmlspecialchars($docket['item'] ?? '-') ?></td>
