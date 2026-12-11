@@ -375,9 +375,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
                 </button>
             </form>
             
-            <div class="footer-links">
-                <a href="login.php"><i class="fas fa-arrow-left"></i> Use Legacy Login System</a>
-            </div>
         </div>
     </div>
     

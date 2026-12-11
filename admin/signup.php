@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         1
                     )";
             if (g_db_query($insert)) {
-                $message = "Registration successful! <a href='login.php'>Login here</a>";
+                $message = "Registration successful! <a href='login_new.php'>Login here</a>";
             } else {
                 $message = "Registration failed. Please try again.";
             }
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="password" name="confirm_password" placeholder="Confirm Password" required>
             <button type="submit">Register</button>
         </form>
-        <div style="margin-top:15px; font-size:14px;">Already registered? <a href="login.php">Login here</a></div>
+        <div style="margin-top:15px; font-size:14px;">Already registered? <a href="login_new.php">Login here</a></div>
     </div>
 </body>
 </html>

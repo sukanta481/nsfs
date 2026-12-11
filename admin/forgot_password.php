@@ -121,7 +121,7 @@ $message = $message ?? '';
                 </div>
                 <button type="submit" class="btn btn-primary">Send Reset Link</button>
             </form>
-            <a class="back-link" href="login.php">Back to login</a>
+            <a class="back-link" href="login_new.php">Back to login</a>
         </div>
         <div class="footer">
             &copy;<?= date('Y'); ?> All Rights Reserved. North Super Fast Service

@@ -26,7 +26,7 @@ if (isset($_GET['token'])) {
                 $new_hash = md5($pass);
                 $update = "UPDATE tbl_administrator SET adminpassword='$new_hash', reset_token=NULL, reset_expire=NULL WHERE id=" . intval($admin['id']);
                 g_db_query($update);
-                $message = "Password updated! <a href='login.php'>Login here</a>";
+                $message = "Password updated! <a href='login_new.php'>Login here</a>";
                 $show_form = false;
             }
         }

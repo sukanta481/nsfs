@@ -15,7 +15,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $is_logged_in = (isset($_SESSION['admin_id']) || isset($_SESSION['user_id']));
 
 if (!$is_logged_in) {
-    header('Location: login.php');
+    header('Location: login_new.php');
     exit;
 }
 

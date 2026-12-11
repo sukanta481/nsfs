@@ -16,7 +16,7 @@ error_log("GET data: " . print_r($_GET, true));
 // Check if user is logged in (using correct session variable)
 if (!isset($_SESSION['admin']) || empty($_SESSION['admin'])) {
     $_SESSION['error_msg'] = 'Please login first!';
-    header('Location: login.php');
+    header('Location: login_new.php');
     exit;
 }
 
